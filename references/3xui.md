@@ -89,7 +89,7 @@ The subscription should include both nodes and the routing rules. Do not distrib
 - Android: Clash Meta for Android or another verified mihomo client.
 - iOS: Shadowrocket; Hysteria2 self-signed certificates should use subscription `pinSHA256` first, falling back to node-scoped **Allow Insecure** only if the installed client version does not recognize `pinSHA256`.
 
-Client-specific overrides that a refresh would erase belong in an enhancement script. After changing the script, refresh the profile and reload the running core.
+Client-specific overrides that a refresh would erase belong in an enhancement script. After changing the script, refresh the profile and reload the running core. For Clash Verge Rev DNS/IPv6 leak prevention and fixed-node pinning via the Global Extend Script, see [clash-verge-dns-hardening.md](clash-verge-dns-hardening.md).
 
 ## Acceptance
 

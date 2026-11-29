@@ -4,6 +4,10 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.
 
 ## [Unreleased]
 
+### Added
+
+- Clash Verge Rev Global Extend Script hardening reference (`references/clash-verge-dns-hardening.md`) for preventing domestic IPv6/DNS leaks and pinning Claude domains to a fixed `select` node group.
+
 ## [1.1.0] - 2026-11-25
 
 ### Added

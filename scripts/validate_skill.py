@@ -36,6 +36,10 @@ DOC_V4 = tuple(
     for value in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24")
 )
 DOC_V6 = ipaddress.ip_network("2001:db8::/32")
+WELL_KNOWN_DNS_V4 = {
+    ipaddress.ip_address(value)
+    for value in ("1.1.1.1", "8.8.8.8", "223.5.5.5", "119.29.29.29")
+}
 EXECUTABLES = {
     "scripts/preflight.sh",
     "scripts/diagnose-client-macos.sh",
@@ -153,7 +157,10 @@ def validate_markdown(errors: list[str]) -> None:
 
 
 def address_allowed(address: ipaddress._BaseAddress) -> bool:
-    if address.version == 4 and any(address in network for network in DOC_V4):
+    if address.version == 4 and (
+        address in WELL_KNOWN_DNS_V4
+        or any(address in network for network in DOC_V4)
+    ):
         return True
     if address.version == 6 and address in DOC_V6:
         return True
