@@ -4,6 +4,8 @@ Last verified: 2026-11-02.
 
 The IPv4-preferring `direct` outbound was verified on the same server baseline on 2026-11-25. The fresh-VM acceptance was not repeated for that change.
 
+Hysteria2 self-signed certificate pinning (`tlsSettings.settings.pinnedPeerCertSha256` exporting `pinSHA256` in subscription links) was verified on 3x-ui 3.11.0 / Xray 26.10.21 on Ubuntu 24.04 on 2026-11-29.
+
 Runtime capability detection takes priority over version strings. A matching version does not override a failed preflight.
 
 ## Fully verified path

@@ -19,7 +19,7 @@ description: 部署或排查两种已验证的自建 VPN：OpenVPN Access Server
 - 管理面默认只监听本机、通过 SSH 隧道访问，或由云防火墙限制到管理员来源。不要把明文 HTTP 面板直接暴露给全网。
 - 任何修改先记录当前状态和回滚命令。重启、改防火墙、改端口、改数据库或覆盖配置前必须明确确认。
 - 一次只做一个可逆变更，立即验收；失败就回滚，不叠加猜测性修复。
-- Hysteria2 自签证书需要客户端跳过校验时，只对该节点生效，并说明中间人风险。不要全局关闭 TLS 校验。
+- Hysteria2 自签证书优先使用**证书指纹固定**（`pinnedPeerCertSha256` / 订阅参数 `pinSHA256`），无中间人风险且支持刷新订阅自动生效（`3x-ui 3.11+` / `Xray 26.10+` 已移除 `allowInsecure`）。仅当旧版客户端不识别 `pinSHA256` 时才对该节点单独跳过校验，并说明中间人风险；不要全局关闭 TLS 校验。
 - 不把某次部署的 IP、端口、证书、账号、密钥、速率或 MTU 当作下一次部署的默认值。
 
 ## 执行状态机
@@ -107,7 +107,7 @@ description: 部署或排查两种已验证的自建 VPN：OpenVPN Access Server
 
 | 现象 | 先查 |
 | --- | --- |
-| Hysteria2 一直 Timeout，Reality 正常 | UDP 是否到达；小包回应是否能回客户端；证书跳过是否仅对该节点启用 |
+| Hysteria2 一直 Timeout，Reality 正常 | UDP 是否到达；小包回应是否能回客户端；自签证书是否已配置 `pinSHA256`（或仅对该节点启用跳过校验） |
 | Hysteria2 一阵好一阵断 | `UdpInCsumErrors` 是否只随大包上涨；不要先改密码 |
 | Hysteria2 下载快、上传越传越慢 | 客户端是否缺少固定 `up`；用 30MB 测试 |
 | Reality 一直 Error，Hysteria2 正常 | TCP 三次握手回程、端口占用、Reality 参数 |

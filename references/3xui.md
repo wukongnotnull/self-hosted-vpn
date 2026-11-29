@@ -45,7 +45,18 @@ Use two inbounds for each user:
 
 Reality flow is `xtls-rprx-vision`. Its destination must be reachable and must not conflict with another local TLS service.
 
-Hysteria2 uses a dedicated UDP port. A self-signed certificate may require `skip-cert-verify: true` for that node. Explain the risk and do not disable certificate verification globally.
+Hysteria2 uses a dedicated UDP port. For self-signed certificates, prefer **certificate pinning (`pinnedPeerCertSha256` / `pinSHA256`)** over disabling verification:
+
+- `3x-ui 3.11+` / `Xray 26.10+` removed `tlsSettings.allowInsecure` (writing it to the inbound causes Xray startup to fail with exit status 23) and migrated to `pinnedPeerCertSha256` (`pcs`) / `verifyPeerCertByName` (`vcn`).
+- Compute the lowercase hex SHA-256 fingerprint of the DER-encoded self-signed certificate:
+
+  ```bash
+  openssl x509 -in <HY2_CERT_PEM> -outform DER | sha256sum
+  ```
+
+- After backing up `x-ui.db`, store `["<CERT_SHA256>"]` in the Hysteria2 inbound's panel-managed `streamSettings.tlsSettings.settings.pinnedPeerCertSha256`, then restart `x-ui` and verify the live subscription URI emits `pinSHA256=<CERT_SHA256>`.
+- Pinning trusts only that exact server certificate (no MITM risk) and persists automatically across client subscription refreshes.
+- Only if a legacy client does not recognize `pinSHA256`, enable node-scoped `skip-cert-verify: true` (or **Allow Insecure**), explain the MITM risk, and never disable TLS verification globally.
 
 ## Firewall
 
@@ -76,7 +87,7 @@ The subscription should include both nodes and the routing rules. Do not distrib
 
 - Desktop: Clash Verge Rev with a supported mihomo core.
 - Android: Clash Meta for Android or another verified mihomo client.
-- iOS: Shadowrocket; Hysteria2 self-signed certificates require node-scoped **Allow Insecure**.
+- iOS: Shadowrocket; Hysteria2 self-signed certificates should use subscription `pinSHA256` first, falling back to node-scoped **Allow Insecure** only if the installed client version does not recognize `pinSHA256`.
 
 Client-specific overrides that a refresh would erase belong in an enhancement script. After changing the script, refresh the profile and reload the running core.
 
